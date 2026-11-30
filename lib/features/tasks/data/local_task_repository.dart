@@ -38,4 +38,37 @@ class LocalTaskRepository implements TaskRepository {
     if (index == -1) return;
     _tasks[index] = task;
   }
+
+  @override
+  Future<Task> createTask(
+    String title,
+    String description,
+    String priority,
+  ) async {
+    final task = Task(
+      id:
+          _tasks.fold<int>(
+            0,
+            (maxId, item) => item.id > maxId ? item.id : maxId,
+          ) +
+          1,
+      title: title,
+      description: description,
+      priority: priority,
+      isCompleted: false,
+      userId: _tasks.isEmpty ? 1 : _tasks.first.userId,
+    );
+    _tasks.add(task);
+    return task;
+  }
+
+  @override
+  Future<void> updateTask(Task task) async {
+    save(task);
+  }
+
+  @override
+  Future<void> deleteTask(int id) async {
+    _tasks.removeWhere((task) => task.id == id);
+  }
 }

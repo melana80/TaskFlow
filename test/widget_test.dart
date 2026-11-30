@@ -53,6 +53,29 @@ void main() {
     expect(find.text('Prioridad: Alta'), findsOneWidget);
   });
 
+  testWidgets('crea una tarea desde el formulario', (tester) async {
+    appRouter.go('/');
+    await tester.pumpWidget(createTestApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Nueva tarea'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byType(TextFormField).at(0),
+      'Nueva tarea de prueba',
+    );
+    await tester.enterText(
+      find.byType(TextFormField).at(1),
+      'Descripción local',
+    );
+    await tester.tap(find.text('Guardar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Nueva tarea de prueba'), findsOneWidget);
+    expect(find.text('Tarea creada'), findsOneWidget);
+  });
+
   testWidgets('abre el detalle de la tarea seleccionada', (tester) async {
     appRouter.go('/');
     await tester.pumpWidget(createTestApp());
@@ -70,6 +93,40 @@ void main() {
 
     final detailContext = tester.element(find.byType(TaskDetailScreen));
     expect(GoRouterState.of(detailContext).uri.path, '/task/2');
+  });
+
+  testWidgets('edita el título y confirma la eliminación', (tester) async {
+    appRouter.go('/');
+    await tester.pumpWidget(createTestApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Diseñar pantalla'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Editar título'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Pantalla actualizada');
+    await tester.tap(find.text('Guardar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pantalla actualizada'), findsOneWidget);
+    expect(find.text('Tarea actualizada'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Eliminar tarea'));
+    await tester.pumpAndSettle();
+    expect(find.text('¿Eliminar Pantalla actualizada?'), findsOneWidget);
+
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pantalla actualizada'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Eliminar tarea'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Eliminar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Mis tareas'), findsOneWidget);
+    expect(find.text('Pantalla actualizada'), findsNothing);
   });
 
   testWidgets('alternar el estado actualiza el detalle y la lista', (
