@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:task_flow/app/taskflow_app.dart';
+import 'package:task_flow/core/task_failure.dart';
 import 'package:task_flow/features/tasks/data/task_api_task_mapper.dart';
 import 'package:task_flow/features/tasks/data/task_repository.dart';
 import 'package:task_flow/features/tasks/domain/task.dart';
@@ -12,12 +13,30 @@ import 'package:task_flow/features/tasks/presentation/task_detail_screen.dart';
 import 'package:task_flow/features/tasks/presentation/tasks_view_model.dart';
 
 typedef TaskLoader = Future<List<Task>> Function();
+typedef TaskCreator = Future<Task> Function(
+  String title,
+  String description,
+  String priority,
+);
+typedef TaskUpdater = Future<void> Function(Task task);
+typedef TaskDeleter = Future<void> Function(int id);
 
 class ScriptedTaskRepository implements TaskRepository {
-  ScriptedTaskRepository(this._loaders);
+  ScriptedTaskRepository(
+    this._loaders, {
+    this.taskCreator,
+    this.taskUpdater,
+    this.taskDeleter,
+  });
 
   final List<TaskLoader> _loaders;
+  final TaskCreator? taskCreator;
+  final TaskUpdater? taskUpdater;
+  final TaskDeleter? taskDeleter;
   int calls = 0;
+  int createCalls = 0;
+  int updateCalls = 0;
+  int deleteCalls = 0;
 
   @override
   Future<List<Task>> getTasks() => _loaders[calls++]();
@@ -26,22 +45,27 @@ class ScriptedTaskRepository implements TaskRepository {
   void save(Task task) {}
 
   @override
-  Future<Task> createTask(
-    String title,
-    String description,
-    String priority,
-  ) async {
-    throw UnimplementedError();
+  Future<Task> createTask(String title, String description, String priority) {
+    createCalls++;
+    final creator = taskCreator;
+    if (creator == null) throw UnimplementedError();
+    return creator(title, description, priority);
   }
 
   @override
-  Future<void> updateTask(Task task) async {
-    throw UnimplementedError();
+  Future<void> updateTask(Task task) {
+    updateCalls++;
+    final updater = taskUpdater;
+    if (updater == null) throw UnimplementedError();
+    return updater(task);
   }
 
   @override
-  Future<void> deleteTask(int id) async {
-    throw UnimplementedError();
+  Future<void> deleteTask(int id) {
+    deleteCalls++;
+    final deleter = taskDeleter;
+    if (deleter == null) throw UnimplementedError();
+    return deleter(id);
   }
 }
 
@@ -178,7 +202,7 @@ void main() {
     await tester.pumpWidget(_createApp(repository));
     await tester.pumpAndSettle();
 
-    expect(find.text('No se pudieron cargar las tareas.'), findsOneWidget);
+    expect(find.text('Ocurrió un problema inesperado.'), findsOneWidget);
     expect(find.text('Reintentar'), findsOneWidget);
     expect(repository.calls, 1);
 
@@ -193,7 +217,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Leer documentación'), findsOneWidget);
-    expect(find.text('No se pudieron cargar las tareas.'), findsNothing);
+    expect(find.text('Ocurrió un problema inesperado.'), findsNothing);
     expect(repository.calls, 2);
     expect(app, findsOneWidget);
 
@@ -202,4 +226,94 @@ void main() {
       matchesGoldenFile('../evidence/taskflow-list-async.png'),
     );
   });
+
+  testWidgets('muestra el mensaje de TaskFailure al cargar tareas', (
+    tester,
+  ) async {
+    final repository = ScriptedTaskRepository([
+      () async => throw const TaskFailure('El servidor tardó demasiado.'),
+    ]);
+
+    appRouter.go('/');
+    await tester.pumpWidget(_createApp(repository));
+    await tester.pumpAndSettle();
+
+    expect(find.text('El servidor tardó demasiado.'), findsOneWidget);
+  });
+
+  testWidgets('deshabilita Guardar y evita crear dos veces', (tester) async {
+    final creation = Completer<Task>();
+    final repository = ScriptedTaskRepository([
+      () async => _tasks,
+    ], taskCreator: (_, _, _) => creation.future);
+
+    appRouter.go('/');
+    await tester.pumpWidget(_createApp(repository));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Nueva tarea'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byType(TextFormField).at(0),
+      'Nueva tarea de prueba',
+    );
+    await tester.tap(find.text('Guardar'));
+    await tester.pump();
+
+    final saveButton = tester.widget<FilledButton>(find.byType(FilledButton));
+    expect(saveButton.onPressed, isNull);
+    expect(repository.createCalls, 1);
+
+    await tester.tap(find.byType(FilledButton));
+    await tester.pump();
+    expect(repository.createCalls, 1);
+
+    creation.complete(
+      const Task(
+        id: 4,
+        title: 'Nueva tarea de prueba',
+        description: '',
+        priority: 'Media',
+        isCompleted: false,
+        userId: 1,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Nueva tarea de prueba'), findsOneWidget);
+  });
+
+  test(
+    'evita repetir actualizaciones y eliminaciones mientras se guardan',
+    () async {
+      final update = Completer<void>();
+      final deletion = Completer<void>();
+      final repository = ScriptedTaskRepository(
+        [() async => _tasks],
+        taskUpdater: (_) => update.future,
+        taskDeleter: (_) => deletion.future,
+      );
+      final viewModel = TasksViewModel(repository);
+      await viewModel.loadTasks();
+
+      final updating = viewModel.updateTask(
+        _tasks.first.copyWith(title: 'Título editado'),
+      );
+      expect(viewModel.isSaving, isTrue);
+      await viewModel.updateTask(_tasks.first);
+      expect(repository.updateCalls, 1);
+      update.complete();
+      await updating;
+      expect(viewModel.isSaving, isFalse);
+
+      final deleting = viewModel.deleteTask(_tasks.first.id);
+      expect(viewModel.isSaving, isTrue);
+      await viewModel.deleteTask(_tasks.first.id);
+      expect(repository.deleteCalls, 1);
+      deletion.complete();
+      await deleting;
+      expect(viewModel.isSaving, isFalse);
+      expect(viewModel.findTask(_tasks.first.id), isNull);
+    },
+  );
 }
