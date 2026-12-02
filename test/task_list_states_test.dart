@@ -132,6 +132,7 @@ void main() {
   testWidgets('el detalle conserva el título y el id de la tarea remota', (
     tester,
   ) async {
+    _setTestViewport(tester);
     final remoteTask = TaskApiTaskMapper.fromJson({
       'id': 2,
       'title': 'quis ut nam facilis et officia qui',
@@ -152,6 +153,11 @@ void main() {
     expect(find.text(remoteTask.title), findsOneWidget);
     final detailContext = tester.element(find.byType(TaskDetailScreen));
     expect(GoRouterState.of(detailContext).uri.path, '/task/2');
+
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('../evidencias/taskflow-detail.png'),
+    );
   });
 
   testWidgets('muestra la lista y captura el estado de éxito', (tester) async {
@@ -168,7 +174,11 @@ void main() {
 
     await expectLater(
       find.byType(MaterialApp),
-      matchesGoldenFile('../evidence/taskflow-list-async.png'),
+      matchesGoldenFile('../evidencias/taskflow-list.png'),
+    );
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('../evidencias/taskflow-list-async.png'),
     );
   });
 
@@ -185,7 +195,7 @@ void main() {
 
     await expectLater(
       find.byType(MaterialApp),
-      matchesGoldenFile('../evidence/taskflow-empty-async.png'),
+      matchesGoldenFile('../evidencias/taskflow-empty-async.png'),
     );
   });
 
@@ -208,7 +218,7 @@ void main() {
 
     await expectLater(
       find.byType(MaterialApp),
-      matchesGoldenFile('../evidence/taskflow-error-async.png'),
+      matchesGoldenFile('../evidencias/taskflow-error-async.png'),
     );
 
     final app = find.byType(TaskFlowApp);
@@ -223,7 +233,7 @@ void main() {
 
     await expectLater(
       find.byType(MaterialApp),
-      matchesGoldenFile('../evidence/taskflow-list-async.png'),
+      matchesGoldenFile('../evidencias/taskflow-list-async.png'),
     );
   });
 

@@ -104,17 +104,17 @@ arbitrario enviado por el cliente.
 
 ## Evidencia
 
-Las capturas de la lista y el detalle se guardan en:
+Las capturas de la lista y el detalle se guardan en `evidencias/`:
 
-- `evidence/taskflow-list.png`
-- `evidence/taskflow-detail.png`
+- `evidencias/taskflow-list.png`
+- `evidencias/taskflow-detail.png`
 
 Los estados de carga terminada, vacío y error se capturan con pruebas de
 widgets en:
 
-- `evidence/taskflow-list-async.png`
-- `evidence/taskflow-empty-async.png`
-- `evidence/taskflow-error-async.png`
+- `evidencias/taskflow-list-async.png`
+- `evidencias/taskflow-empty-async.png`
+- `evidencias/taskflow-error-async.png`
 
 La aplicación de producción conserva el repositorio remoto. Para reproducir
 los estados sin depender de la disponibilidad del servicio, la prueba
