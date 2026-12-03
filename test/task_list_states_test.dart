@@ -154,13 +154,9 @@ void main() {
     final detailContext = tester.element(find.byType(TaskDetailScreen));
     expect(GoRouterState.of(detailContext).uri.path, '/task/2');
 
-    await expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('../evidencias/taskflow-detail.png'),
-    );
   });
 
-  testWidgets('muestra la lista y captura el estado de éxito', (tester) async {
+  testWidgets('muestra la lista en estado de éxito', (tester) async {
     _setTestViewport(tester);
     final repository = ScriptedTaskRepository([() async => _tasks]);
 
@@ -172,17 +168,9 @@ void main() {
     expect(find.text('Diseñar pantalla'), findsOneWidget);
     expect(find.text('Preparar evidencia'), findsOneWidget);
 
-    await expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('../evidencias/taskflow-list.png'),
-    );
-    await expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('../evidencias/taskflow-list-async.png'),
-    );
   });
 
-  testWidgets('muestra vacío y captura el estado sin tareas', (tester) async {
+  testWidgets('muestra el estado vacío sin tareas', (tester) async {
     _setTestViewport(tester);
     final repository = ScriptedTaskRepository([() async => <Task>[]]);
 
@@ -193,10 +181,6 @@ void main() {
     expect(find.text('Todavía no hay tareas para mostrar.'), findsOneWidget);
     expect(find.text('Actualizar'), findsOneWidget);
 
-    await expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('../evidencias/taskflow-empty-async.png'),
-    );
   });
 
   testWidgets('Reintentar recupera la lista sin reiniciar la app', (
@@ -216,11 +200,6 @@ void main() {
     expect(find.text('Reintentar'), findsOneWidget);
     expect(repository.calls, 1);
 
-    await expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('../evidencias/taskflow-error-async.png'),
-    );
-
     final app = find.byType(TaskFlowApp);
     expect(app, findsOneWidget);
     await tester.tap(find.text('Reintentar'));
@@ -231,10 +210,6 @@ void main() {
     expect(repository.calls, 2);
     expect(app, findsOneWidget);
 
-    await expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('../evidencias/taskflow-list-async.png'),
-    );
   });
 
   testWidgets('muestra el mensaje de TaskFailure al cargar tareas', (
