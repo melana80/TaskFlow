@@ -1,18 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
-import 'app/taskflow_app.dart';
-import 'features/tasks/data/remote_task_repository.dart';
-import 'features/tasks/data/task_api_service.dart';
-import 'features/tasks/data/task_repository.dart';
-import 'features/tasks/presentation/tasks_view_model.dart';
+import 'package:task_flow/app/taskflow_app.dart';
+import 'package:task_flow/features/tasks/data/local_task_repository.dart';
+import 'package:task_flow/features/tasks/presentation/tasks_view_model.dart';
 
 void main() {
-  final TaskRepository repository = RemoteTaskRepository(TaskApiService());
-
   runApp(
-    ChangeNotifierProvider<TasksViewModel>(
-      create: (_) => TasksViewModel(repository)..loadTasks(),
+    ChangeNotifierProvider(
+      create: (_) => TasksViewModel(LocalTaskRepository())..loadTasks(),
       child: const TaskFlowApp(),
     ),
   );
