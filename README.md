@@ -80,7 +80,10 @@ Ejemplo de representación JSON:
 1. **Lista:** muestra las tareas del usuario con título, prioridad, descripción
    y estado; cada tarjeta abre su detalle.
 2. **Detalle:** muestra los campos de una tarea y ofrece volver a la lista.
-3. **Formulario (futuro):** permitirá crear o editar título, descripción y
+3. **Configuración:** permite guardar el nombre mostrado por la aplicación
+   localmente; al abrir la pantalla, se carga el último nombre guardado o
+   `Estudiante` si todavía no existe uno.
+4. **Formulario (futuro):** permitirá crear o editar título, descripción y
    prioridad; el identificador, el usuario y el estado inicial se asignarán al
    guardar.
 
@@ -136,11 +139,26 @@ Para regenerar las capturas, ejecuta
 el comportamiento sin reemplazar capturas, ejecuta
 `flutter test test/task_list_states_test.dart`.
 
-## Ejecutar y validar
+## Ejecutar esta versión
 
 ```bash
 flutter pub get
-flutter run
+flutter run -d chrome
+```
+
+La pantalla de configuración se abre desde el botón de engranaje en la lista.
+El nombre es una preferencia local del dispositivo, guardada con
+`shared_preferences`; no representa una sesión autenticada ni identifica a un
+usuario en un servidor.
+Para ejecutar en otro dispositivo, consulta los destinos disponibles con
+`flutter devices` y usa `flutter run -d <id-del-dispositivo>`. Si ejecutas la
+versión de escritorio para Windows y Flutter solicita soporte para enlaces
+simbólicos, habilita el modo de desarrollador de Windows.
+
+## Validar
+
+```bash
+dart format lib
 flutter analyze
 flutter test
 ```
