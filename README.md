@@ -162,3 +162,11 @@ dart format lib
 flutter analyze
 flutter test
 ```
+
+La prueba `test/task_list_states_test.dart` también simula Android con escala
+de texto 2.0 y verifica que títulos, mensajes y acciones de la lista y el
+detalle sigan visibles:
+
+```bash
+flutter test test/task_list_states_test.dart --plain-name "mantiene títulos, mensajes y acciones visibles con texto grande"
+```

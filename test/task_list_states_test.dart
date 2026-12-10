@@ -153,7 +153,6 @@ void main() {
     expect(find.text(remoteTask.title), findsOneWidget);
     final detailContext = tester.element(find.byType(TaskDetailScreen));
     expect(GoRouterState.of(detailContext).uri.path, '/task/2');
-
   });
 
   testWidgets('muestra la lista en estado de éxito', (tester) async {
@@ -167,7 +166,6 @@ void main() {
     expect(find.text('Leer documentación'), findsOneWidget);
     expect(find.text('Diseñar pantalla'), findsOneWidget);
     expect(find.text('Preparar evidencia'), findsOneWidget);
-
   });
 
   testWidgets('muestra el estado vacío sin tareas', (tester) async {
@@ -180,8 +178,92 @@ void main() {
 
     expect(find.text('Todavía no hay tareas para mostrar.'), findsOneWidget);
     expect(find.text('Actualizar'), findsOneWidget);
-
   });
+
+  testWidgets(
+    'mantiene títulos, mensajes y acciones visibles con texto grande',
+    (tester) async {
+      _setTestViewport(tester);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      void expectVisible(Finder finder) {
+        expect(finder, findsOneWidget);
+        final viewport = Offset.zero & tester.getSize(find.byType(MaterialApp));
+        final rect = tester.getRect(finder);
+        expect(
+          rect.left,
+          greaterThanOrEqualTo(viewport.left),
+          reason: '$finder starts left of $viewport at $rect',
+        );
+        expect(
+          rect.top,
+          greaterThanOrEqualTo(viewport.top),
+          reason: '$finder starts above $viewport at $rect',
+        );
+        expect(
+          rect.right,
+          lessThanOrEqualTo(viewport.right),
+          reason: '$finder ends right of $viewport at $rect',
+        );
+        expect(
+          rect.bottom,
+          lessThanOrEqualTo(viewport.bottom),
+          reason: '$finder ends below $viewport at $rect',
+        );
+      }
+
+      final repository = ScriptedTaskRepository([
+        () async => _tasks,
+        () async => throw const TaskFailure('El servidor tardó demasiado.'),
+        () async => <Task>[],
+      ]);
+      appRouter.go('/');
+      await tester.pumpWidget(_createApp(repository));
+      await tester.pumpAndSettle();
+
+      expectVisible(find.text('Mis tareas'));
+      expectVisible(find.text('Leer documentación'));
+      expectVisible(find.text('Nueva tarea'));
+      expectVisible(find.byTooltip('Actualizar tareas'));
+      expectVisible(find.byTooltip('Configuración'));
+      expect(tester.takeException(), isNull);
+
+      await tester.enterText(find.byType(TextField), 'sin coincidencias');
+      await tester.pumpAndSettle();
+
+      expectVisible(find.text('No hay resultados para estos filtros.'));
+      expectVisible(find.text('Limpiar filtros'));
+      await tester.tap(find.text('Limpiar filtros'));
+      await tester.pumpAndSettle();
+
+      appRouter.go('/task/1');
+      await tester.pumpAndSettle();
+
+      expectVisible(find.text('Detalle de tarea'));
+      expectVisible(find.text('Leer documentación'));
+      expectVisible(find.byTooltip('Eliminar tarea'));
+      expectVisible(find.text('Editar título'));
+      expect(tester.takeException(), isNull);
+
+      appRouter.go('/');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Actualizar tareas'));
+      await tester.pumpAndSettle();
+
+      expectVisible(find.text('El servidor tardó demasiado.'));
+      expectVisible(find.text('Reintentar'));
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.text('Reintentar'));
+      await tester.pumpAndSettle();
+
+      expectVisible(find.text('Todavía no hay tareas para mostrar.'));
+      expectVisible(find.text('Actualizar'));
+      expect(tester.takeException(), isNull);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
 
   testWidgets('Reintentar recupera la lista sin reiniciar la app', (
     tester,
@@ -209,7 +291,6 @@ void main() {
     expect(find.text('Ocurrió un problema inesperado.'), findsNothing);
     expect(repository.calls, 2);
     expect(app, findsOneWidget);
-
   });
 
   testWidgets('muestra el mensaje de TaskFailure al cargar tareas', (
