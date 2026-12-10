@@ -25,7 +25,7 @@ void main() {
   });
 
   testWidgets('muestra la lista de tareas del repositorio', (tester) async {
-    tester.view.physicalSize = const Size(400, 350);
+    tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -37,19 +37,9 @@ void main() {
     expect(find.text('Mis tareas'), findsOneWidget);
     expect(find.byType(ListView), findsOneWidget);
 
-    for (final title in [
-      'Leer documentación',
-      'Diseñar pantalla',
-      'Preparar evidencia',
-    ]) {
-      await tester.scrollUntilVisible(
-        find.text(title),
-        200,
-        scrollable: find.byType(Scrollable),
-      );
-      expect(find.text(title), findsOneWidget);
-    }
-
+    expect(find.text('Leer documentación'), findsOneWidget);
+    expect(find.text('Diseñar pantalla'), findsOneWidget);
+    expect(find.text('Preparar evidencia'), findsOneWidget);
     expect(find.text('Prioridad: Alta'), findsOneWidget);
   });
 
@@ -123,6 +113,11 @@ void main() {
     await tester.tap(find.byTooltip('Eliminar tarea'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Eliminar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tarea eliminada'), findsOneWidget);
+    expect(find.text('La tarea se eliminó correctamente.'), findsOneWidget);
+    await tester.tap(find.text('Volver a la lista'));
     await tester.pumpAndSettle();
 
     expect(find.text('Mis tareas'), findsOneWidget);

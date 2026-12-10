@@ -5,7 +5,7 @@ import 'user_preferences.dart';
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key, required this.preferences});
 
-  final UserPreferences preferences;
+  final UserPreferenceStore preferences;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();

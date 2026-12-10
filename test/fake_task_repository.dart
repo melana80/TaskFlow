@@ -10,12 +10,6 @@ class FakeTaskRepository implements TaskRepository {
   Future<List<Task>> getTasks() async => List.of(items);
 
   @override
-  void save(Task task) {
-    final index = items.indexWhere((item) => item.id == task.id);
-    if (index >= 0) items[index] = task;
-  }
-
-  @override
   Future<Task> createTask(
     String title,
     String description,
@@ -34,7 +28,10 @@ class FakeTaskRepository implements TaskRepository {
   }
 
   @override
-  Future<void> updateTask(Task task) async => save(task);
+  Future<void> updateTask(Task task) async {
+    final index = items.indexWhere((item) => item.id == task.id);
+    if (index >= 0) items[index] = task;
+  }
 
   @override
   Future<void> deleteTask(int id) async =>

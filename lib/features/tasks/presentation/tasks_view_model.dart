@@ -70,16 +70,11 @@ class TasksViewModel extends ChangeNotifier {
     return null;
   }
 
-  void toggleCompleted(int id) {
+  Future<void> toggleCompleted(int id) async {
     final current = findTask(id);
     if (current == null) return;
     final updated = current.copyWith(isCompleted: !current.isCompleted);
-    _repository.save(updated);
-    _tasks = [
-      for (final task in _tasks)
-        if (task.id == id) updated else task,
-    ];
-    notifyListeners();
+    await updateTask(updated);
   }
 
   Future<void> createTask(

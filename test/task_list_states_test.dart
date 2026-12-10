@@ -42,9 +42,6 @@ class ScriptedTaskRepository implements TaskRepository {
   Future<List<Task>> getTasks() => _loaders[calls++]();
 
   @override
-  void save(Task task) {}
-
-  @override
   Future<Task> createTask(String title, String description, String priority) {
     createCalls++;
     final creator = taskCreator;

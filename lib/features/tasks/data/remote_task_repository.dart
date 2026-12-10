@@ -33,21 +33,21 @@ class RemoteTaskRepository implements TaskRepository {
   }
 
   @override
-  void save(Task task) {
-    final index = _tasks.indexWhere((item) => item.id == task.id);
-    if (index == -1) return;
-    _tasks[index] = task;
-  }
-
-  @override
   Future<Task> createTask(
     String title,
     String description,
     String priority,
   ) async {
     final response = await _apiService.createTask(title);
+    final id = _tasks.any((item) => item.id == response.id)
+        ? _tasks.fold<int>(
+                response.id,
+                (maxId, item) => item.id > maxId ? item.id : maxId,
+              ) +
+              1
+        : response.id;
     final task = Task(
-      id: response.id,
+      id: id,
       title: title,
       description: description,
       priority: priority,
@@ -61,7 +61,9 @@ class RemoteTaskRepository implements TaskRepository {
   @override
   Future<void> updateTask(Task task) async {
     await _apiService.updateTask(task);
-    save(task);
+    final index = _tasks.indexWhere((item) => item.id == task.id);
+    if (index == -1) return;
+    _tasks[index] = task;
   }
 
   @override
