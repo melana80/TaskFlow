@@ -207,9 +207,7 @@ Capturas disponibles en `evidencias/`:
 
 ### Formulario
 
-Captura pendiente; el formulario está implementado en
-[task_form_screen.dart](./evidencias/formularios.png),
-pero no hay una imagen suya entre las capturas disponibles.
+![Formulario de tareas](./evidencias/formularios.png)
 
 ### Manejo de errores
 
