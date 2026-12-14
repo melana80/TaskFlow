@@ -40,7 +40,20 @@ void main() {
     expect(find.text('Leer documentación'), findsOneWidget);
     expect(find.text('Diseñar pantalla'), findsOneWidget);
     expect(find.text('Preparar evidencia'), findsOneWidget);
-    expect(find.text('Prioridad: Alta'), findsOneWidget);
+    expect(find.text('Alta'), findsOneWidget);
+    expect(find.text('Pendientes (2)'), findsOneWidget);
+  });
+
+  testWidgets('marca una tarea como completada desde la lista', (tester) async {
+    appRouter.go('/');
+    await tester.pumpWidget(createTestApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Marcar como completada').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pendientes (1)'), findsOneWidget);
+    expect(find.byTooltip('Marcar como pendiente'), findsNWidgets(2));
   });
 
   testWidgets('crea una tarea desde el formulario', (tester) async {
