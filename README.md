@@ -199,21 +199,21 @@ Capturas disponibles en `evidencias/`:
 
 ### Lista
 
-![Lista de tareas](./evidencias/file25.jpe)
+![Lista de tareas](./evidencias/dasboard.png)
 
 ### Detalle
 
-![Detalle de tarea](./evidencias/files5.jpe)
+![Detalle de tarea](./evidencias/detallees.png)
 
 ### Formulario
 
 Captura pendiente; el formulario está implementado en
-[task_form_screen.dart](./lib/features/tasks/presentation/task_form_screen.dart),
+[task_form_screen.dart](./evidencias/formularios.png),
 pero no hay una imagen suya entre las capturas disponibles.
 
 ### Manejo de errores
 
-![Error de conexión y acción para reintentar](./evidencias/file26.jpe)
+![Error de conexión y acción para reintentar](./evidencias/errores.png)
 
 ## Lista de verificación
 
